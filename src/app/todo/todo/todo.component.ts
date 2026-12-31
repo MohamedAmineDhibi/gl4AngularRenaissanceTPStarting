@@ -1,33 +1,46 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Todo } from '../model/todo';
-import { TodoService } from '../service/todo.service';
+import { Component, ChangeDetectionStrategy, inject, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TodoSignalService } from '../services/todo-signal.service';
+import { Todo, TodoStatus } from '../models/todo.model';
 
 @Component({
-    selector: 'app-todo',
-    templateUrl: './todo.component.html',
-    styleUrls: ['./todo.component.css'],
-    providers: [TodoService],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule]
+  selector: 'app-todo',
+  templateUrl: './todo.component.html',
+  styleUrls: ['./todo.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule],
 })
 export class TodoComponent {
-  private todoService = inject(TodoService);
+  private todoService = inject(TodoSignalService);
 
-  todos: Todo[] = [];
-  todo = new Todo();
+  todos = this.todoService.todos;
 
-  /** Inserted by Angular inject() migration for backwards compatibility */
-  constructor(...args: unknown[]);
-  constructor() {
-    this.todos = this.todoService.getTodos();
+  waiting    = computed(() => this.todos().filter((t) => t.status === 'waiting'));
+  inProgress = computed(() => this.todos().filter((t) => t.status === 'in progress'));
+  done       = computed(() => this.todos().filter((t) => t.status === 'done'));
+
+  newTodo = signal({ name: '', content: '' });
+
+  onNameChange(value: string): void {
+    this.newTodo.update((n) => ({ ...n, name: value }));
   }
-  addTodo() {
-    this.todoService.addTodo(this.todo);
-    this.todo = new Todo();
+
+  onContentChange(value: string): void {
+    this.newTodo.update((n) => ({ ...n, content: value }));
   }
 
-  deleteTodo(todo: Todo) {
-    this.todoService.deleteTodo(todo);
+  addTodo(): void {
+    const { name, content } = this.newTodo();
+    if (!name.trim()) return;
+    this.todoService.add({ name, content });
+    this.newTodo.set({ name: '', content: '' });
+  }
+
+  moveTo(todo: Todo, status: TodoStatus): void {
+    this.todoService.updateStatus(todo.id, status);
+  }
+
+  delete(todo: Todo): void {
+    this.todoService.delete(todo.id);
   }
 }

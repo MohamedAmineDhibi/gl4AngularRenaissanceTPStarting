@@ -1,18 +1,100 @@
-<div class="row">
-  <div class="col">
-    <ol class="list-group">
-      @for (todo of todos; track todo) {
-        <li class="list-group-item">
-          {{todo.name}} : {{todo.content}}
-          <i (click)="deleteTodo(todo)" class="fa fa-trash" aria-hidden="true"></i>
-        </li>
-      }
-    </ol>
+<div class="container mt-4">
+  <h2>Todo Board</h2>
+
+  <!-- Add form -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <input type="text" class="form-control" placeholder="Name"
+             [value]="newTodo().name"
+             (input)="onNameChange($any($event.target).value)">
+    </div>
+    <div class="col-md-5">
+      <input type="text" class="form-control" placeholder="Content"
+             [value]="newTodo().content"
+             (input)="onContentChange($any($event.target).value)">
+    </div>
+    <div class="col-md-3">
+      <button class="btn btn-primary w-100" (click)="addTodo()">Add</button>
+    </div>
   </div>
-  <div class="col">
-    name: <input [(ngModel)]="todo.name" type="text" class="form-control">
-    content: <input [(ngModel)]="todo.content" type="text" class="form-control">
-    <button (click)="addTodo()" [disabled]="!todo.name.trim() || !todo.content.trim()"
-    class="btn btn-primary m-2">add</button>
+
+  <div class="row">
+
+    <!-- Waiting -->
+    <div class="col-md-4">
+      <div class="card bg-light">
+        <div class="card-header d-flex justify-content-between">
+          <strong>Waiting</strong>
+          <span class="badge bg-secondary">{{ waiting().length }}</span>
+        </div>
+        <div class="card-body">
+          @for (todo of waiting(); track todo.id) {
+            <div class="card mb-2">
+              <div class="card-body">
+                <h6 class="card-title mb-1">{{ todo.name }}</h6>
+                <p class="card-text small text-muted">{{ todo.content }}</p>
+                <button class="btn btn-sm btn-info me-1" (click)="moveTo(todo, 'in progress')">→ In Progress</button>
+                <button class="btn btn-sm btn-danger" (click)="delete(todo)">✕</button>
+              </div>
+            </div>
+          }
+          @if (waiting().length === 0) {
+            <p class="text-muted small mb-0">No todos</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- In Progress -->
+    <div class="col-md-4">
+      <div class="card bg-light">
+        <div class="card-header d-flex justify-content-between">
+          <strong>In Progress</strong>
+          <span class="badge bg-warning text-dark">{{ inProgress().length }}</span>
+        </div>
+        <div class="card-body">
+          @for (todo of inProgress(); track todo.id) {
+            <div class="card mb-2">
+              <div class="card-body">
+                <h6 class="card-title mb-1">{{ todo.name }}</h6>
+                <p class="card-text small text-muted">{{ todo.content }}</p>
+                <button class="btn btn-sm btn-secondary me-1" (click)="moveTo(todo, 'waiting')">←</button>
+                <button class="btn btn-sm btn-success me-1" (click)="moveTo(todo, 'done')">→ Done</button>
+                <button class="btn btn-sm btn-danger" (click)="delete(todo)">✕</button>
+              </div>
+            </div>
+          }
+          @if (inProgress().length === 0) {
+            <p class="text-muted small mb-0">No todos</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Done -->
+    <div class="col-md-4">
+      <div class="card bg-light">
+        <div class="card-header d-flex justify-content-between">
+          <strong>Done</strong>
+          <span class="badge bg-success">{{ done().length }}</span>
+        </div>
+        <div class="card-body">
+          @for (todo of done(); track todo.id) {
+            <div class="card mb-2">
+              <div class="card-body">
+                <h6 class="card-title mb-1">{{ todo.name }}</h6>
+                <p class="card-text small text-muted">{{ todo.content }}</p>
+                <button class="btn btn-sm btn-secondary me-1" (click)="moveTo(todo, 'in progress')">←</button>
+                <button class="btn btn-sm btn-danger" (click)="delete(todo)">✕</button>
+              </div>
+            </div>
+          }
+          @if (done().length === 0) {
+            <p class="text-muted small mb-0">No todos</p>
+          }
+        </div>
+      </div>
+    </div>
+
   </div>
 </div>
