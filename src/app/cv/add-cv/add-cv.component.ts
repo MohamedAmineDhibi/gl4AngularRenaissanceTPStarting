@@ -6,13 +6,13 @@ import { ToastrService } from "ngx-toastr";
 import { APP_ROUTES } from "src/config/routes.config";
 import { Cv } from "../model/cv";
 import { JsonPipe } from "@angular/common";
-
+import { RainbowDirective } from '../../directives/rainbow.directive';
 @Component({
     selector: "app-add-cv",
     templateUrl: "./add-cv.component.html",
     styleUrls: ["./add-cv.component.css"],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, ReactiveFormsModule, JsonPipe]
+    imports: [FormsModule, ReactiveFormsModule, JsonPipe, RainbowDirective]
 })
 export class AddCvComponent {
   private cvService = inject(CvService);
