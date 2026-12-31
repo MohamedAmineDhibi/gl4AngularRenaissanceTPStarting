@@ -2,5 +2,9 @@
 set -e
 git checkout "$1"
 rm -rf node_modules
-npm install --legacy-peer-deps
+if [ "$1" = "rxjs" ]; then
+  npm install
+else
+  npm install --legacy-peer-deps
+fi
 npx ng version
